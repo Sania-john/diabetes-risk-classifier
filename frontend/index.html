@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diabetes Risk Classifier</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); max-width: 520px; width: 100%; }
+    h2 { margin-top: 0; color: #1e293b; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { display: flex; flex-direction: column; font-size: 0.85rem; color: #475569; font-weight: 600; }
+    input { margin-top: 4px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+    button { margin-top: 1.5rem; width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #result { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; display: none; font-weight: 600; text-align: center; }
+    .high { background: #fee2e2; color: #991b1b; }
+    .low { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Diabetes Risk Classifier</h2>
+    <form id="predictForm">
+      <div class="grid">
+        <label>Pregnancies <input type="number" name="Pregnancies" value="2" required /></label>
+        <label>Glucose (mg/dL) <input type="number" step="any" name="Glucose" value="148" required /></label>
+        <label>Blood Pressure (mm Hg) <input type="number" step="any" name="BloodPressure" value="72" required /></label>
+        <label>Skin Thickness (mm) <input type="number" step="any" name="SkinThickness" value="35" required /></label>
+        <label>Insulin (mu U/ml) <input type="number" step="any" name="Insulin" value="0" required /></label>
+        <label>BMI <input type="number" step="any" name="BMI" value="33.6" required /></label>
+        <label>Pedigree Function <input type="number" step="any" name="DiabetesPedigreeFunction" value="0.627" required /></label>
+        <label>Age (years) <input type="number" name="Age" value="50" required /></label>
+      </div>
+      <button type="submit">Assess Diabetes Risk</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      const box = document.getElementById("result");
+      box.style.display = "block";
+      box.className = data.prediction === 1 ? "high" : "low";
+      box.textContent = `${data.risk_level} — Estimated Probability: ${data.probability_percent}%`;
+    });
+  </script>
+</body>
+</html>
